@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aisha Study</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4A148C; /* Dark Purple */
+            --primary-hover: #6A1B9A;
+            --primary-light: #EDE7F6;
+            --white: #ffffff;
+            --bg: #f7f8fc;
+            --card: #ffffff;
+            --border: #dce1ed;
+            --text: #1e293b;
+            --muted: #64748b;
+            --green: #0d9460;
+            --green-bg: #ecfdf5;
+            --red: #ef4444;
+            --red-bg: #fef2f2;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--white);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 10% 90%, rgba(74,20,140,0.03) 0%, transparent 55%),
+                radial-gradient(ellipse at 90% 10%, rgba(74,20,140,0.03) 0%, transparent 55%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .top-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 60px;
+            background: var(--primary);
+            color: var(--white);
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 200;
+            box-shadow: 0 3px 18px rgba(74,20,140,0.2);
+        }
+        .top-bar.visible { display: flex; }
+        .top-bar .brand { font-size: 15px; font-weight: 700; white-space: nowrap; }
+        .pill {
+            background: rgba(255,255,255,0.15);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pill i { font-size: 12px; }
+        .progress-track {
+            position: fixed;
+            top: 60px; left: 0; right: 0;
+            height: 4px;
+            background: var(--primary-light);
+            z-index: 199;
+            display: none;
+        }
+        .progress-track.visible { display: block; }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width .45s ease;
+            width: 0;
+        }
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 24px 18px 60px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* --- Screens --- */
+        .screen { display: none; }
+        .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+        /* --- Welcome --- */
+        .welcome {
+            justify-content: center;
+            min-height: calc(100vh - 108px);
+            text-align: center;
+            padding-top: 40px;
+        }
+        .welcome .icon-box {
+            width: 88px; height: 88px;
+            background: var(--primary);
+            border-radius: 22px;
+            display: grid; place-items: center;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 30px rgba(74,20,140,0.25);
+        }
+        .welcome .icon-box i { font-size: 38px; color: var(--white); }
+        .welcome h1 { font-size: 32px; font-weight: 900; color: var(--primary); }
+        .welcome .subtitle { font-size: 20px; font-weight: 300; color: var(--muted); margin-top: 4px; }
+        .welcome .desc { color: var(--muted); font-size: 14px; line-height: 1.9; max-width: 520px; margin-top: 16px; margin-bottom: 28px; }
+
+        /* --- Buttons --- */
+        .btn {
+            border: none;
+            padding: 13px 36px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:active { transform: scale(.97); }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 6px 20px rgba(74,20,140,0.35); }
+        .btn-green { background: var(--green); color: var(--white); }
+        .btn-green:hover { background: #0b7d52; box-shadow: 0 6px 20px rgba(13,148,96,0.25); }
+        .btn-red { background: var(--red); color: var(--white); }
+        .btn-red:hover { background: #dc2626; }
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--border);
+        }
+        .btn-outline:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none !important; }
+        .btn-sm { padding: 8px 18px; font-size: 13px; }
+        .welcome-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+        /* --- Selection Screen --- */
+        .selection {
+            padding-top: 40px;
+            width: 100%;
+            animation: slideUp .4s ease;
+        }
+        .selection h2 { font-size: 24px; font-weight: 900; color: var(--primary); margin-bottom: 6px; }
+        .selection .sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+        .select-group {
+            width: 100%; max-width: 600px; margin-bottom: 28px; text-align: center;
+        }
+        .select-group label {
+            display: block; font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 12px;
+        }
+        .chip-grid {
+            display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+        }
+        .chip-btn {
+            position: relative; cursor: pointer;
+        }
+        .chip-btn input {
+            position: absolute; opacity: 0; width: 0; height: 0;
+        }
+        .chip-btn span {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 10px 20px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-weight: 600; font-size: 14px; color: var(--muted);
+            transition: all .15s; user-select: none; background: var(--bg);
+        }
+        .chip-btn:hover span { border-color: var(--primary); color: var(--primary); }
+        .chip-btn input:checked + span {
+            background: var(--primary); border-color: var(--primary); color: var(--white);
+        }
+        .selection-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+
+        /* --- Flashcard --- */
+        .fc-area {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 30px;
+            perspective: 1000px;
+        }
+        .fc-drag-wrapper {
+            width: 100%;
+            height: 420px;
+            position: relative;
+            touch-action: none;
+            cursor: grab;
+            user-select: none;
+        }
+        .fc-drag-wrapper:active { cursor: grabbing; }
+        
+        .fc-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .fc-inner.flipped {
+            transform: rotateY(180deg);
+        }
+        .fc-front, .fc-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            overflow-y: auto;
+        }
+        .fc-front {
+            background: var(--card);
+            color: var(--primary);
+        }
+        .fc-front .fc-label {
+            position: absolute;
+            top: 20px; left: 20px;
+            font-size: 12px; font-weight: 700; color: var(--muted);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .fc-front .fc-text {
+            font-size: 20px; font-weight: 700; line-height: 1.5; margin-top: 20px;
+        }
+        .fc-back {
+            background: var(--primary);
+            color: var(--white);
+            transform: rotateY(180deg);
+        }
+        .fc-back .fc-label {
+            position: absolute;
+            top: 20px; left: 20px;
+            font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.6);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .fc-back .fc-text {
+            font-size: 18px; font-weight: 600; line-height: 1.5; margin-top: 20px;
+        }
+        .fc-back .fc-btns {
+            position: absolute;
+            bottom: 25px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        /* Swipe overlays */
+        .fc-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 16px;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .overlay-correct { background-color: rgba(13, 148, 96, 0.7); }
+        .overlay-incorrect { background-color: rgba(239, 68, 68, 0.7); }
+
+        .fc-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .fc-counter {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            min-width: 70px;
+            text-align: center;
+        }
+        .swipe-hint {
+            margin-top: 15px;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        /* --- Done Screen --- */
+        .done {
+            justify-content: center;
+            min-height: calc(100vh - 108px);
+            text-align: center;
+            padding-top: 40px;
+        }
+        .done .check-circle {
+            width: 88px; height: 88px;
+            background: var(--green);
+            border-radius: 50%;
+            display: grid; place-items: center;
+            margin-bottom: 24px;
+            animation: popIn .5s cubic-bezier(.17,.67,.35,1.3);
+        }
+        @keyframes popIn {
+            from { transform: scale(0); } to { transform: scale(1); }
+        }
+        .done .check-circle i { font-size: 42px; color: var(--white); }
+        .done h2 { font-size: 28px; font-weight: 900; color: var(--primary); }
+        .done .sub-done { font-size: 17px; color: var(--muted); margin-top: 4px; margin-bottom: 28px; }
+        .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 640px) {
+            .top-bar { padding: 0 12px; }
+            .fc-drag-wrapper { height: 360px; }
+            .fc-front .fc-text { font-size: 18px; }
+            .fc-back .fc-text { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-bar" id="topBar">
+        <span class="brand">Aisha Study</span>
+        <div class="pill">
+            <i class="fas fa-clone"></i>
+            <span id="remainCount">Remaining: 0</span>
+        </div>
+    </header>
+
+    <div class="progress-track" id="progressTrack">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="container">
+
+        <!-- Welcome -->
+        <section class="screen welcome active" id="welcomeScreen">
+            <div class="icon-box"><i class="fas fa-book-open"></i></div>
+            <h1>Aisha Study</h1>
+            <div class="subtitle">Smart Flashcard Reviews</div>
+            <p class="desc">
+                Review high-yield flashcards organized by subject and lecture. Swipe or click to mark your progress!
+            </p>
+            <div class="welcome-btns">
+                <button class="btn btn-primary" onclick="showScreen('subjectScreen')">
+    <i class="fas fa-clone"></i> Flashcards
+</button>
+            </div>
+        </section>
+
+        <!-- Subject Selection -->
+        <section class="screen selection" id="subjectScreen">
+            <h2>Choose a Subject</h2>
+            <p class="sub">Select the subject you want to review</p>
+            <div class="select-group">
+                <div class="chip-grid" id="subjectGrid"></div>
+            </div>
+            <div class="selection-btns">
+                <button class="btn btn-outline btn-sm" onclick="backToWelcome('subjectScreen')"><i class="fas fa-arrow-left"></i> Back</button>
+            </div>
+        </section>
+
+        <!-- Lesson Selection -->
+        <section class="screen selection" id="lessonScreen">
+            <h2>Choose a Lesson</h2>
+            <p class="sub" id="lessonSub">Select the lecture</p>
+            <div class="select-group">
+                <div class="chip-grid" id="lectureGrid"></div>
+            </div>
+            <div class="selection-btns">
+                <button class="btn btn-outline btn-sm" onclick="backToWelcome('lessonScreen')"><i class="fas fa-arrow-left"></i> Back</button>
+                <button class="btn btn-primary btn-sm" id="startFlashBtn" onclick="startFlashcards()" disabled><i class="fas fa-play"></i> Start</button>
+            </div>
+        </section>
+
+        <!-- Flashcards -->
+        <section class="screen" id="flashScreen" style="padding-top: 20px; width: 100%;">
+            <div class="fc-area">
+                <div class="fc-drag-wrapper" id="fcDragWrapper">
+                    <div class="fc-overlay overlay-correct">Correct</div>
+                    <div class="fc-overlay overlay-incorrect">Incorrect</div>
+                    
+                    <div class="fc-inner" id="flashInner">
+                        <div class="fc-front">
+                            <span class="fc-label">Question</span>
+                            <span class="fc-text" id="flashFrontText"></span>
+                        </div>
+                        <div class="fc-back">
+                            <span class="fc-label">Answer</span>
+                            <span class="fc-text" id="flashBackText"></span>
+                            <div class="fc-btns" id="fcBtns" style="display:none;">
+                                <button class="btn btn-green btn-sm" onclick="event.stopPropagation(); markFlashcard(true)"><i class="fas fa-check"></i> Correct</button>
+                                <button class="btn btn-red btn-sm" onclick="event.stopPropagation(); markFlashcard(false)"><i class="fas fa-times"></i> Incorrect</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="fc-controls">
+                <button class="btn btn-outline btn-sm" onclick="prevFlashcard()"><i class="fas fa-arrow-left"></i> Prev</button>
+                <div class="fc-counter" id="flashCounter">1 / 1</div>
+                <button class="btn btn-outline btn-sm" onclick="skipFlashcard()">Skip <i class="fas fa-arrow-right"></i></button>
+            </div>
+            <p class="swipe-hint">Click card to flip • Swipe Right = Correct • Swipe Left = Incorrect</p>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-outline btn-sm" onclick="exitFlashcards()"><i class="fas fa-home"></i> Main Menu</button>
+            </div>
+        </section>
+
+        <!-- Done -->
+        <section class="screen done" id="doneScreen">
+            <div class="check-circle"><i class="fas fa-check"></i></div>
+            <h2>Complete!</h2>
+            <div class="sub-done" id="doneText"></div>
+            <div class="btn-row">
+                <button class="btn btn-primary" onclick="restart()"><i class="fas fa-redo"></i> Practice Again</button>
+                <button class="btn btn-outline" onclick="exitFlashcards()"><i class="fas fa-home"></i> Main Menu</button>
+            </div>
+        </section>
+
+    </div>
+
+<script>
+const subjects = {
+    "Construction": {
+        "6 - Floors & Slabs": [
+            { q: "Define a floor in construction terms.", a: "The lower horizontal surface of any space in a building, including finishes laid as part of permanent construction." },
+            { q: "Why must floors resist weather and ground moisture?", a: "To prevent dampness penetration, material degradation, and structural damage - requiring damp-proof membranes and proper insulation." },
+            { q: "List the 7 functional requirements of floors", a: "1. Strength and stability<br>2. Resistance to weather/ground moisture<br>3. Durability and low maintenance<br>4. Fire safety - resist spread/passage<br>5. Fire safety - stable occupant evacuation support<br>6. Resistance to heat passage<br>7. Resistance to sound passage" },
+            { q: "Name the three primary floor types discussed.", a: "1. In-situ concrete floors (cast-in-place)<br>2. Suspended Timber ground floors<br>3. Precast Concrete" },
+            { q: "How does a one-way slab transfer loads?", a: "Supported by parallel beams in ONE direction only. Reinforcement runs perpendicular to beams. Suitable when one direction is longer by >2:1 ratio." },
+            { q: "What are the advantages and disadvantages of one-way slabs?", a: "Pros: Economical, simpler formwork, less materials<br>Cons: Limited spans, requires more supports, vulnerable to torsional cracking at corners" },
+            { q: "How do two-way slabs differ from one-way slabs?", a: "Supported by beams in BOTH directions. Reinforcement in both directions. Thicker than one-way slabs. Better load distribution for longer spans in larger structures." },
+            { q: "What ratio determines one-way slab selection?", a: "If one direction is longer than the other by a ratio of 2:1 or greater → choose one-way slab. Otherwise, consider two-way slab." },
+            { q: "What defines a flat slab, and where is it ideal?", a: "Two-way reinforced slab WITHOUT beams/girders. Loads transfer directly to columns. Uses drop panels or column capitals. Ideal for: offices, hospitals, shopping malls." },
+            { q: "What is the primary structural risk with flat slabs?", a: "Increased risk of punching shear at column-slab connections. Also: limited span capacity, deflection under heavy loads, fire resistance concerns." },
+            { q: "Describe waffle slab construction and best application.", a: "Two-way slab with square/rectangular recesses. Voids reduce weight while maintaining strength. Best for: auditoriums, gyms, swimming pools. Downside: costly, time-consuming." },
+            { q: "What makes Hardy slabs different, and why are they used in Saudi Arabia?", a: "Concrete blocks placed together, reinforced between blocks, then concrete poured around. Benefits: saves concrete costs, better heat & sound insulation. Used in: industrial buildings, warehouses, and Saudi residential construction." },
+            { q: "How does post-tensioning differ from pre-tensioning?", a: "High-strength steel tendons/cables are tightened AFTER concrete has been poured and cured (not before). Produces lightweight, durable result." },
+            { q: "How do loads transfer in ground-supported concrete floors?", a: "Loads are carried directly and fairly uniformly by the ground underneath the floor. Used in houses, schools, factories, warehouses." },
+            { q: "List the 5 main layers of a ground-supported slab.", a: "1. Hardcore<br>2. Blinding<br>3. Damp-proof membrane (dpm)<br>4. Insulation<br>5. Concrete slab" },
+            { q: "What defines a suspended concrete floor?", a: "Floor slab whose perimeter (or at least two opposite edges) is supported on walls, beams, or columns. Spans between supports and deflects under load within design limits." },
+            { q: "How are timber ground floors 'suspended'?", a: "Timber floorboards attached to joists raised above subfloor on tassel walls (sleeper walls). Creates ventilated air gap beneath." },
+            { q: "Why are vents installed in external walls for timber floors?", a: "To ensure adequate air circulation, keeping timbers dry and preventing decay. Damp proof course (DPC) separates wall plates from tassel walls." },
+            { q: "What is a raised access floor and its primary use?", a: "A slightly higher floor constructed above original concrete slab, leaving open space for wiring/cooling infrastructure. Primary use: data centers." },
+            { q: "Name the three main components of a raised floor system.", a: "1. Pedestals<br>2. Floor Panels<br>3. Stringers" },
+            { q: "Where are precast concrete floors manufactured?", a: "Off-site in a controlled environment, then transported to construction site for installation." },
+            { q: "List the benefits of precast concrete floors.", a: "1. Speed of Construction<br>2. Quality Control<br>3. Durability<br>4. Flexibility<br>5. Sustainability" },
+            { q: "Why is dpm essential in ground-supported slabs?", a: "Creates an effective barrier against moisture rising from the ground. Must be continuous with damp proof course in walls." },
+            { q: "What are the key differences in support and application between one-way vs two-way slabs?", a: "One-way: Support in one direction, thinner, for narrow structures.<br>Two-way: Support in both directions, thicker, for large commercial buildings." },
+            { q: "What are three drawbacks of raised access floors?", a: "1. Cost (higher initial investment)<br>2. Weight Limitations (cannot support extremely heavy equipment)<br>3. Maintenance (access and cleaning challenges)" }
+        ],
+        "7 - Walls Construction": [
+            { q: "Define a wall and its two primary functions.", a: "A continuous, usually vertical structure, thin relative to its length/height. External walls provide shelter. Internal walls divide buildings into rooms." },
+            { q: "List the 8 functional requirements a wall must satisfy.", a: "1. Strength and stability<br>2. Resistance to weather/ground moisture<br>3. Durability and low maintenance<br>4. Fire safety<br>5. Resistance to heat passage<br>6. Resistance to airborne & impact sound<br>7. Security<br>8. Aesthetics" },
+            { q: "What is the key difference between load-bearing and non-load-bearing walls?", a: "Load-bearing: Carries superimposed loads (dead, live, wind) + own weight.<br>Non-load bearing: Carries its own load only (dividing walls/partitions)." },
+            { q: "What materials are used for non-load bearing walls, and where are they supported?", a: "Materials: soft board, plywood, glass, aluminum. They rest on floors (not on beams/foundations). Thin construction." },
+            { q: "What are the components of a cavity wall?", a: "Two separate walls called leafs or skins with a cavity (gap) between them. Cavity size: 4cm to 10cm. Each leaf minimum 10cm thick." },
+            { q: "How many stories can a standard cavity wall support?", a: "Can take load of two-storey building. For heavier loads, increase inner leaf thickness in multiples of half brick thickness." },
+            { q: "What two essential materials make a brick masonry wall?", a: "1. Bricks (units)<br>2. Mortar (binder)" },
+            { q: "What are common bricks, and do they require plastering?", a: "Formed by pressing in molds, dried and fired in a kiln. General work with no special appearance. Yes, they require plastering." },
+            { q: "What makes sand lime bricks different from clay bricks?", a: "Made from sand, fly ash, and lime under pressure. Advantages: uniform shape, smoother finish (no plastering needed), excellent strength." },
+            { q: "Where are face bricks used, and why?", a: "Bricks with aesthetic quality for exposed surfaces. Used for: stairs, fireplaces, chimneys, walls, facades of homes." },
+            { q: "When should engineering bricks be specified?", a: "Manufactured at extremely high temperatures → dense, strong, low water absorption. Use for: retaining walls, ground works, where strength and damp-proof characteristics are critical." },
+            { q: "What is mortar made of, and what does it do?", a: "Mixture of sand + binder (cement or lime) + water. Functions: binds bricks together, fills gaps, creates homogenous rigid mass." },
+            { q: "What is the difference between Pointing and Jointing?", a: "Jointing: Filling joints with wet mortar (done during laying).<br>Pointing: Raking out 15-20mm of unset mortar and replacing with colored/textured mortar." },
+            { q: "When is stretcher bond used?", a: "All bricks laid as stretchers on wall faces. Used only for half-brick thickness walls (e.g., partition walls, cavity wall outer leaf)." },
+            { q: "When is header bond used?", a: "All bricks laid as headers on wall faces. Used only when wall thickness equals one full brick. Overlap = half brick width." },
+            { q: "Why is English bond considered the strongest?", a: "Most commonly used bond for all wall thicknesses. Consists of alternate courses of headers and stretchers. This interlocking creates superior strength." },
+            { q: "How does Flemish Bond compare to English Bond?", a: "Each course has alternate headers and stretchers. Most elegant-looking bond but not as strong as English bond." },
+            { q: "What is the typical header-to-stretcher ratio in American Bond?", a: "Usually 1 course of headers to 5 courses of stretchers. Can range up to 1:9." },
+            { q: "Describe the basic process of timber wall construction.", a: "Start with timber wall frame → install cover. External cover: timber board strips. Internal cover: timber panel, gypsum board, plywood." },
+            { q: "Which wall type uses bricks/concrete, and which uses plywood/glass?", a: "Load-bearing: masonry bricks, concrete, cavity walls, timber (structural frame).<br>Non-load bearing: soft board, plywood, glass, aluminum." },
+            { q: "What is the primary benefit of a cavity wall over a solid wall?", a: "Thermal insulation - the air gap reduces heat transfer. Also prevents moisture penetration from outer leaf to inner leaf." },
+            { q: "Name the bond: 'Alternate headers and stretchers in the SAME course'", a: "Flemish Bond (each course mixes headers and stretchers). English Bond has separate courses." }
+        ],
+        "8 - Roof Construction": [
+            { q: "Define a roof and its primary purpose.", a: "A structure forming the upper covering of a building. Primary purpose: protection from weather elements. Also contributes to safety, security, privacy, and insulation." },
+            { q: "List all functional requirements a roof must satisfy.", a: "1. Strength<br>2. Stability<br>3. Resistance to weather<br>4. Durability & freedom from maintenance<br>5. Fire safety<br>6. Resistance to heat passage<br>7. Resistance to sound passage<br>8. Resist air leakage<br>9. Security<br>10. Aesthetics" },
+            { q: "What slope range defines a flat roof?", a: "Weather plane finished at a slope of 1° to 5° to the horizontal. Shallow slope needed for rainwater flow to gutters." },
+            { q: "How is a pitched roof characterized?", a: "Steep pitch and inclination creating a triangular shape. Allows water, snow, debris to run off easily. Creates extra attic living space." },
+            { q: "What are the benefits of flat roofs?", a: "1. Cost-effective construction<br>2. Space utilization (rooftop use)<br>3. Accessibility (easy maintenance)<br>4. Aesthetic appeal (modern look)" },
+            { q: "What are the drawbacks of flat roofs?", a: "1. Shorter lifespan (more maintenance than pitched)<br>2. Poor insulation & energy efficiency<br>3. Risk of leaks and water damage (ponding)" },
+            { q: "Name the layers of a flat roof from top to bottom.", a: "1. Waterproof membrane + protective covering<br>2. Thermal insulation (warm roof)<br>3. Roof deck (base layer)<br>4. Vapor control layer<br>5. Load-bearing structure<br>6. Ceiling (plasterboard)<br>7. Outlets and gutters" },
+            { q: "Why choose a pitched roof over flat?", a: "1. Effective drainage<br>2. Durability (longer lifespan)<br>3. Aesthetic appeal<br>4. Ventilation (attic airflow)<br>5. Better insulation potential" },
+            { q: "What are the challenges of pitched roofs?", a: "1. Increased building height (planning restrictions)<br>2. Higher material costs<br>3. Higher construction costs (complex installation)" },
+            { q: "What is a couple roof, and what limits its span?", a: "Pairs of rafters fixed to wall plates at bottom and ridge board at top. No tie between rafter feet → forces tend to spread walls → span is restricted." },
+            { q: "How does close couple roof improve on couple roof?", a: "Adds a tie connecting the feet of rafters (acts as ceiling joist). Enables increased span. May include central binder hung from ridge to prevent sagging." },
+            { q: "How does collar tie roof differ from close couple?", a: "The tie is moved up the rafter (maximum 1/3 of the rise). Allows even greater span than close couple." },
+            { q: "What is the function of a rafter in pitched roofs?", a: "Sloping structural member that runs from ridge to eaves. Supports roof decking and covering. Part of the primary load-bearing frame." },
+            { q: "What is the ridge of a pitched roof?", a: "The horizontal line/beam at the apex (top) where two sloping roof planes meet. Rafters attach to ridge board." },
+            { q: "What are eaves, and why are they important?", a: "Lower edge of a pitched roof that overhangs the wall. Directs water away from walls. Includes soffit (underside) and fascia (vertical trim)." },
+            { q: "Are asphalt shingles durable? Why or why not?", a: "Pros: Affordable, easy to install/repair. Cons: Not most durable (lasts up to 30 years). Once granules are gone, whole roof needs replacement." },
+            { q: "What makes metal roofing durable despite higher cost?", a: "Withstands hail, water, fire, and impact. Provides superior UV protection. Damage eventually shows cosmetically." },
+            { q: "What are three major drawbacks of slate roofing?", a: "1. Heavy – not all structures support the weight<br>2. Expensive – high material cost<br>3. Requires specialist installation – repairs difficult" },
+            { q: "Where are clay tiles ideal, and what is their weakness?", a: "Ideal for hot climates (southern coastal, desert regions). Low moisture absorption. Weakness: expensive, heavy, incredibly fragile (break when walked on)." },
+            { q: "How does concrete compare to clay roofing?", a: "Pros: Durable, can mimic asphalt/slate/wood, cheaper than clay, lasts 50+ years. Cons: Heavy (structural stress), requires more maintenance due to water absorption." },
+            { q: "Why is wood roofing considered high-maintenance?", a: "Beautiful, durable, energy efficient but pricey. Maintenance is labor-intensive and time-consuming. Without maintenance → severe damage and ineffectiveness." },
+            { q: "What is a roof light's primary purpose?", a: "An opening in a roof to let more natural light into interior space. Transforms living spaces without major structural changes." },
+            { q: "Are skylights and roof lights the same?", a: "Yes, essentially. A skylight is a type of window installed on flat or pitched roofs. Some open for fresh air; others are fixed for light only." },
+            { q: "What is unique about a centre-pivot roof window?", a: "Mounted on a central axis → rotates 360°. Can open fully from top or bottom. Easy to operate. Preferred for pitched roofs." },
+            { q: "How does a balcony roof window transform a roof space?", a: "Converts a large roof window into a standing platform. Upper section opens outward; lower half unfolds into a balcony with side railings." },
+            { q: "Which roof type lasts longer and requires less maintenance?", a: "Pitched roofs generally last longer and require less maintenance. Flat roofs have shorter lifespans and more upkeep needs." },
+            { q: "Why does a flat roof need a vapor control layer?", a: "Reduces risk of condensation forming inside the roof buildup. Prevents moisture damage to insulation and structure." },
+            { q: "Which roof can be used as a terrace or garden?", a: "Flat roof – provides accessible space utilization (rooftop gardens, HVAC equipment, solar panels, recreational areas)." }
+        ],
+        "9 & 10 - Staircase, Windows & Doors": [
+            { q: "Define staircase and distinguish stairs vs step.", a: "Staircase = building component providing access to different floors, consisting of a flight of steps + intermediate landing slabs. Stairs = entire staircase; Step = individual step." },
+            { q: "List the main functions a staircase serves in a building.", a: "1. Provide access from one floor to another<br>2. Provide safe travel<br>3. Provide insulation as separating element<br>4. Provide means of escape in case of fire<br>5. Convey fittings and furniture" },
+            { q: "Define tread, riser, and step.", a: "Tread: Upper surface of a step (where foot is placed).<br>Riser: Vertical member between two consecutive treads.<br>Step: Riser + tread combined." },
+            { q: "What is a stair nosing, and name four styles.", a: "Exposed edge of a tread (usually projecting). Types: Pencil style, Square style, Half-round (bullnose), Full round, No overhang." },
+            { q: "What parts make up a balustrade?", a: "Handrail (protecting member parallel to string) + Baluster (vertical infill member between string and handrail)." },
+            { q: "What are the key code requirements for stairs?", a: "Equal rise for every step, Max pitch 42°, Riser min 150mm max 220mm, Headroom min 2m, Max 16 rises per flight, Handrail 900-1000mm." },
+            { q: "How is formwork for concrete stairs constructed?", a: "25mm inclined plywood sheet supported on joists/struts. Steps formed by securing boards to walls with cleats and riser boards." },
+            { q: "What is the biggest pro and con of straight stairs?", a: "Pro: Easiest to go up/down, simplest to build. Con: Take up lots of linear space; no privacy between floors; over 3.65m height requires landing." },
+            { q: "What defines an L-shaped stair, and why might it be safer?", a: "90° turn after a landing. Safer because: landing breaks up the flight, reducing fall distance, and provides resting point." },
+            { q: "Describe switchback (U-shaped) stairs.", a: "Two parallel flights connected by a landing that creates a 180° turn (U-shape). Most common in office buildings." },
+            { q: "What replaces the flat landing in winder stairs?", a: "Pie-shaped or triangular steps (no landing). Continuous turn. More compact but harder to navigate." },
+            { q: "What supports spiral stairs, and why can't they be the main staircase?", a: "Central post supports all steps. Not allowed as primary access because they are trickier to use, hard to carry large items, and only one person at a time." },
+            { q: "Why are curved stairs the most expensive to build?", a: "Most difficult to build. Requires large radius for comfortable walking. Represents a pinnacle achievement for stair builders." },
+            { q: "Describe bifurcated (split) stairs.", a: "One large wide flight leads to a landing, then two narrower flights branch left and right. Iconic feature of the Titanic. Used in upscale homes." },
+            { q: "How are cantilever (floating) stairs supported?", a: "Treads attached to wall so support structure is hidden. Often no risers. Can use glass risers. Creates open, modern feel." },
+            { q: "Which stair type provides more privacy: straight or L-shaped?", a: "L-shaped – the 90° turn and landing block direct view from one floor to the other. Straight stairs offer no privacy." },
+            { q: "Why is it called 'pencil style' nosing?", a: "Rounded edges that look like a pencil turned sideways. Common for traditional staircases; no sharp edges." },
+            { q: "What is the trade-off with no-overhang nosing?", a: "Benefit: Reduces tripping hazard; sits flush with riser. Drawback: Slightly reduces tread size due to loss of nosing projection." },
+            { q: "How many rises require a landing in straight stairs?", a: "Max 16 rises per flight. For floor heights above 3.65m, building codes require a landing." },
+            { q: "How can concrete stairs be made slip-resistant?", a: "Trowel carborundum dust into surface. Fix or cast rubber/carborundum insert strips into leading edges. Apply PVC tiles, rubber tiles, or carpet." },
+            { q: "Define a window and its two primary purposes.", a: "An opening fitted with glass to admit light and allow people to see out. Often openable to allow ventilation." },
+            { q: "List the key functions a window must perform.", a: "1. Daylight and view<br>2. Ventilation<br>3. Barrier to heat flow<br>4. Block sound transmission<br>5. Outside views<br>6. Privacy<br>7. Aesthetics" },
+            { q: "What are the head and jamb of a window?", a: "Head: Main horizontal component forming the top of the frame.<br>Jamb: Primary vertical members forming the sides of the frame." },
+            { q: "Define sash and sill.", a: "Sash: Assembly of styles and rails that holds the glass pane.<br>Sill: Main horizontal component forming the bottom of the frame." },
+            { q: "What is the difference between a mullion and a transom?", a: "Mullion: Vertical bar placed between glass panes.<br>Transom: Horizontal component placed between two window units." },
+            { q: "Can fixed windows be opened? Where are they used?", a: "No – anchored to wall. Used to admit light and view natural scenery. Also called 'picture windows'." },
+            { q: "What is the main trade-off with sliding windows?", a: "Advantage: Move within own internal space, no extra space needed. Disadvantage: Cannot be fully opened – one side always closed." },
+            { q: "How do pivoted windows operate?", a: "Pivots (shafts) attached to frame allow shutter to oscillate. No rebates required. Can swing horizontally or vertically." },
+            { q: "Describe how a double-hung window works.", a: "Two shutters stacked vertically in one frame, both movable. Chain/string with metal weights over pulleys allows vertical movement." },
+            { q: "Where are casement windows ideal and why?", a: "Hinged on one side, open outward with crank mechanism. Excellent ventilation and tight seal. Ideal for kitchens and bathrooms." },
+            { q: "What defines a bay window and its benefits?", a: "Projected window from wall, increasing opening area. Shapes: triangular, rectangular, polygonal. Benefits: more ventilation, more light." },
+            { q: "Why might someone avoid wood window frames despite their beauty?", a: "Cons: Very expensive, requires regular maintenance (moisture, rot, insect damage)." },
+            { q: "What is the most common replacement window frame material and its main drawback?", a: "Vinyl. Pros: Affordable, energy efficient, low maintenance. Cons: Least durable, not suitable for all climates (e.g., wildfire-prone areas)." },
+            { q: "Where are aluminum windows ideal and what is their weakness?", a: "Ideal for: coastal or high-humidity environments. Weakness: Poor insulator – without thermal break, contributes to heat loss and condensation." },
+            { q: "What makes fiberglass a premium window frame material?", a: "Combines strength/durability of wood/aluminum with low maintenance and energy efficiency. Stable, weather-resistant. More expensive." },
+            { q: "What materials are combined in composite windows?", a: "Wood fibers + polymers + resins. Extremely durable, resistant to moisture/rot/insects, good for extreme climates. One of the most expensive." },
+            { q: "Define a door and its role in a wall.", a: "A solid barrier fixed in an opening to hinge, pivot, or slide open/close. The door and its frame are integral to the wall's overall performance." },
+            { q: "List the primary functions of doors in buildings.", a: "1. Functionality (movement)<br>2. Accessibility<br>3. Security and privacy<br>4. Architectural character<br>5. Ventilation and light<br>6. Safety and exits" },
+            { q: "How do interior and exterior doors differ in construction?", a: "Internal: Lighter, thinner, hollow core, cost less.<br>External: Solid core, weather-treated, moisture-resistant, reinforced frame, more security features." },
+            { q: "Why is the panel in a paneled door not glued to the frame?", a: "Panel is left to 'float' within the frame so that seasonal wood movement does not distort the frame." },
+            { q: "What is a glazed door?", a: "Same as framed/paneled door, but one panel replaced with glass to improve visibility into the room." },
+            { q: "Where should flush doors NOT be used and why?", a: "Not exposed to rain – wood may deteriorate rapidly. Flush doors have solid softwood blocks inside covered with thin plywood (~2.5mm)." },
+            { q: "What is the most common door type and its main drawback?", a: "Hinged doors. Advantage: Inexpensive hinges, minimal maintenance. Disadvantage: Takes precious space to swing in/out." },
+            { q: "What is a major disadvantage of sliding doors?", a: "Poor sound insulation. Requires high-quality materials/labor – any fixing fault may cause door to slide out of tracks." },
+            { q: "What fire resistance ratings are required for different locations?", a: "1.5 hours: Enclosed exit stairway<br>0.5 or 20 min: Between rooms and corridors<br>3-4 hours: Openings in fire walls separating building uses" },
+            { q: "In which direction must doors along an egress route swing?", a: "In the direction of egress (towards exit)." }
+        ]
+    }
+};
+
+// State variables
+let selectedSubject = null;
+let selectedLecture = null;
+let currentDeck = [];
+let incorrectDeck = [];
+let fcIdx = 0;
+
+// Swipe variables
+let startX = 0;
+let currentX = 0;
+let isDragging = false;
+
+// DOM Elements
+const fcDragWrapper = document.getElementById('fcDragWrapper');
+const flashInner = document.getElementById('flashInner');
+const overlayCorrect = document.querySelector('.overlay-correct');
+const overlayIncorrect = document.querySelector('.overlay-incorrect');
+
+// Screen Management
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    
+    // Top bar logic
+    const showTopBar = ['flashScreen'].includes(id);
+    document.getElementById('topBar').classList.toggle('visible', showTopBar);
+    document.getElementById('progressTrack').classList.toggle('visible', showTopBar);
+}
+
+// Initialization
+function init() {
+    renderSubjects();
+    showScreen('welcomeScreen');
+}
+
+function renderSubjects() {
+    const grid = document.getElementById('subjectGrid');
+    grid.innerHTML = '';
+    for (let sub in subjects) {
+        grid.innerHTML += `
+            <label class="chip-btn">
+                <input type="radio" name="subject" value="${sub}" onchange="selectSubject('${sub}')">
+                <span><i class="fas fa-hard-hat" style="margin-right:5px"></i> ${sub}</span>
+            </label>
+        `;
+    }
+}
+
+function selectSubject(name) {
+    selectedSubject = name;
+    selectedLecture = null;
+    document.getElementById('lessonSub').innerText = `${name} Lectures`;
+    renderLectures();
+    showScreen('lessonScreen');
+}
+
+function renderLectures() {
+    const grid = document.getElementById('lectureGrid');
+    grid.innerHTML = '';
+    for (let lec in subjects[selectedSubject]) {
+        grid.innerHTML += `
+            <label class="chip-btn">
+                <input type="radio" name="lecture" value="${lec}" onchange="selectLecture('${lec}')">
+                <span><i class="fas fa-book" style="margin-right:5px"></i> ${lec}</span>
+            </label>
+        `;
+    }
+    document.getElementById('startFlashBtn').disabled = true;
+}
+
+function selectLecture(name) {
+    selectedLecture = name;
+    document.getElementById('startFlashBtn').disabled = false;
+}
+
+function startFlashcards() {
+    if (!selectedSubject || !selectedLecture) return;
+    
+    // Deep copy cards
+    currentDeck = subjects[selectedSubject][selectedLecture].map(c => ({...c}));
+    incorrectDeck = [];
+    fcIdx = 0;
+    
+    showScreen('flashScreen');
+    renderFlashcard();
+}
+
+function renderFlashcard() {
+    if (fcIdx >= currentDeck.length) {
+        if (incorrectDeck.length > 0) {
+            currentDeck = [...incorrectDeck];
+            incorrectDeck = [];
+            fcIdx = 0;
+            alert("Great job! Now let's review the cards you got wrong.");
+        } else {
+            showDone();
+            return;
+        }
+    }
+
+    const card = currentDeck[fcIdx];
+    const remaining = currentDeck.length - fcIdx;
+
+    document.getElementById('remainCount').textContent = `Remaining: ${remaining}`;
+    document.getElementById('progressFill').style.width = ((fcIdx / currentDeck.length) * 100) + '%';
+    
+    document.getElementById('flashFrontText').innerHTML = card.q;
+    document.getElementById('flashBackText').innerHTML = card.a;
+    document.getElementById('flashCounter').textContent = `${fcIdx + 1} / ${currentDeck.length}`;
+
+    // Reset states
+    flashInner.classList.remove('flipped');
+    document.getElementById('fcBtns').style.display = 'none';
+    
+    // Reset swipe
+    fcDragWrapper.style.transition = 'none';
+    fcDragWrapper.style.transform = 'translateX(0) rotate(0)';
+    overlayCorrect.style.opacity = 0;
+    overlayIncorrect.style.opacity = 0;
+    isDragging = false;
+}
+
+// Flip logic
+fcDragWrapper.addEventListener('click', (e) => {
+    // If it was a drag, don't flip
+    if (Math.abs(currentX - startX) > 10) return;
+    
+    flashInner.classList.toggle('flipped');
+    const isFlipped = flashInner.classList.contains('flipped');
+    document.getElementById('fcBtns').style.display = isFlipped ? 'flex' : 'none';
+});
+
+// Swipe Logic (Mouse)
+fcDragWrapper.addEventListener('mousedown', dragStart);
+document.addEventListener('mousemove', dragMove);
+document.addEventListener('mouseup', dragEnd);
+
+// Swipe Logic (Touch)
+fcDragWrapper.addEventListener('touchstart', dragStart, {passive: true});
+document.addEventListener('touchmove', dragMove, {passive: true});
+document.addEventListener('touchend', dragEnd);
+
+function dragStart(e) {
+    isDragging = true;
+    startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+    currentX = startX;
+    fcDragWrapper.style.transition = 'none';
+}
+
+function dragMove(e) {
+    if (!isDragging) return;
+    currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+    let diffX = currentX - startX;
+    let rotate = diffX / 15;
+    
+    fcDragWrapper.style.transform = `translateX(${diffX}px) rotate(${rotate}deg)`;
+
+    if (diffX > 0) {
+        overlayCorrect.style.opacity = Math.min(diffX / 100, 1);
+        overlayIncorrect.style.opacity = 0;
+    } else {
+        overlayIncorrect.style.opacity = Math.min(Math.abs(diffX) / 100, 1);
+        overlayCorrect.style.opacity = 0;
+    }
+}
+
+function dragEnd(e) {
+    if (!isDragging) return;
+    isDragging = false;
+    
+    let diffX = currentX - startX;
+    let threshold = 100;
+
+    fcDragWrapper.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+
+    if (diffX > threshold) {
+        // Swipe Right - Correct
+        fcDragWrapper.style.transform = `translateX(1000px) rotate(30deg)`;
+        fcDragWrapper.style.opacity = '0';
+        setTimeout(() => { markFlashcard(true); fcDragWrapper.style.opacity = '1'; }, 300);
+    } else if (diffX < -threshold) {
+        // Swipe Left - Incorrect
+        fcDragWrapper.style.transform = `translateX(-1000px) rotate(-30deg)`;
+        fcDragWrapper.style.opacity = '0';
+        setTimeout(() => { markFlashcard(false); fcDragWrapper.style.opacity = '1'; }, 300);
+    } else {
+        // Snap back
+        fcDragWrapper.style.transform = `translateX(0) rotate(0)`;
+        overlayCorrect.style.opacity = 0;
+        overlayIncorrect.style.opacity = 0;
+    }
+}
+
+function markFlashcard(isCorrect) {
+    if (!isCorrect) {
+        incorrectDeck.push(currentDeck[fcIdx]);
+    }
+    fcIdx++;
+    renderFlashcard();
+}
+
+function skipFlashcard() {
+    // Push to end of current deck to review later
+    currentDeck.push(currentDeck[fcIdx]);
+    fcIdx++;
+    renderFlashcard();
+}
+
+function prevFlashcard() {
+    if (fcIdx > 0) {
+        fcIdx--;
+        renderFlashcard();
+    }
+}
+
+function showDone() {
+    document.getElementById('doneText').textContent = `You have mastered all flashcards for ${selectedLecture}!`;
+    showScreen('doneScreen');
+}
+
+function backToWelcome(fromScreen) {
+    showScreen('welcomeScreen');
+}
+
+function exitFlashcards() {
+    showScreen('welcomeScreen');
+}
+
+function restart() {
+    startFlashcards();
+}
+
+// Start app
+init();
+</script>
+</body>
+</html>
